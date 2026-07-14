@@ -2,6 +2,7 @@ import React, { useEffect, memo } from "react";
 import { FileText, Sparkles } from "lucide-react";
 import AOS from "aos";
 import "aos/dist/aos.css";
+import resumeFile from "../Rithik_Resume (1).pdf";
 
 const Header = memo(() => (
   <div className="text-center lg:mb-8 mb-2 px-[5%]">
@@ -77,7 +78,7 @@ const AboutPage = () => {
             </p>
 
             <div className="flex flex-col items-center lg:items-start gap-4 w-full">
-              <a href="/Rithik final resumee.pdf" download>
+              <a href={resumeFile} download="Rithik_Resume.pdf">
                 <button
                   className="sm:px-6 py-3 rounded-lg bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-white font-medium hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
                 >
