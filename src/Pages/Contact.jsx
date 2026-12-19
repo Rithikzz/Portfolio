@@ -1,228 +1,82 @@
-import React, { useState } from "react";
-import {
-  Linkedin,
-  Github,
-  Instagram,
-  ExternalLink,
-  Mail,
-  User,
-  MessageSquare,
-  Send,
-} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Check, Github, Instagram, Linkedin, Mail, MapPin, Send } from "lucide-react";
+import Reveal from "../components/Reveal";
 
 const socialLinks = [
-  {
-    name: "LinkedIn",
-    url: "https://www.linkedin.com/in/rithik-s-056804363",
-    displayName: "Let's Connect",
-    subText: "on LinkedIn",
-    icon: Linkedin,
-    gradient: "from-[#0A66C2] to-[#0077B5]",
-    isPrimary: true,
-  },
-  {
-    name: "GitHub",
-    url: "https://github.com/Rithikzz",
-    displayName: "GitHub",
-    subText: "@Rithikzz",
-    icon: Github,
-    gradient: "from-[#333] to-[#24292e]",
-  },
-  {
-    name: "Instagram",
-    url: "https://www.instagram.com/_rithik_.s/",
-    displayName: "Instagram",
-    subText: "@_rithik_.s",
-    icon: Instagram,
-    gradient: "from-[#833AB4] via-[#E4405F] to-[#FCAF45]",
-  },
+  { label: "GitHub", handle: "@Rithikzz", href: "https://github.com/Rithikzz", icon: Github },
+  { label: "LinkedIn", handle: "Connect professionally", href: "https://www.linkedin.com/in/rithik-s-056804363", icon: Linkedin },
+  { label: "Instagram", handle: "@_rithik_.s", href: "https://www.instagram.com/_rithik_.s/", icon: Instagram },
 ];
 
-const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
-
-  const [formMessage, setFormMessage] = useState("");
-  const [msgType, setMsgType] = useState(""); // success or error
+export default function Contact() {
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [status, setStatus] = useState({ type: "", text: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const statusTimer = useRef(null);
 
-  const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  useEffect(() => () => window.clearTimeout(statusTimer.current), []);
+
+  const handleChange = (event) => {
+    setFormData((previous) => ({ ...previous, [event.target.name]: event.target.value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    window.clearTimeout(statusTimer.current);
     setIsSubmitting(true);
-    setFormMessage("");
-    setMsgType("");
+    setStatus({ type: "", text: "" });
 
     try {
-      const res = await fetch("https://formspree.io/f/mdklqdgl", {
+      const response = await fetch("https://formspree.io/f/mdklqdgl", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
-        }),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(formData),
       });
-
-      if (res.ok) {
-        setMsgType("success");
-        setFormMessage("Message sent successfully!");
-        setFormData({ name: "", email: "", message: "" });
-      } else {
-        setMsgType("error");
-        setFormMessage("Oops! Something went wrong. Try again.");
-      }
-    } catch (err) {
-      setMsgType("error");
-      setFormMessage("Network issue. Please try again later.");
+      if (!response.ok) throw new Error("Message could not be sent.");
+      setStatus({ type: "success", text: "Thanks — your message has been sent." });
+      setFormData({ name: "", email: "", message: "" });
+    } catch {
+      setStatus({ type: "error", text: "Something went wrong. Please email me directly instead." });
     } finally {
       setIsSubmitting(false);
-
-      setTimeout(() => {
-        setFormMessage("");
-        setMsgType("");
-      }, 4000);
+      statusTimer.current = window.setTimeout(() => setStatus({ type: "", text: "" }), 7000);
     }
   };
 
   return (
-    <section
-      id="Contact"
-      className="py-20 px-[5%] sm:px-[8%] lg:px-[10%] scroll-mt-24 mt-16 sm:mt-20"
-    >
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-4xl font-bold text-center mb-4 text-transparent bg-clip-text bg-gradient-to-r from-[#6366f1] to-[#a855f7]">
-          Contact Me
-        </h1>
-        <p className="text-center text-gray-400 mb-10">
-          Got a question? Send me a message and I’ll reply soon.
-        </p>
-
-        <div className="grid lg:grid-cols-2 gap-12">
-          {/* Left side - Contact Info */}
-          <div className="bg-white/5 backdrop-blur-xl p-8 rounded-2xl shadow-xl">
-            <h2 className="text-3xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-[#6366f1] to-[#a855f7]">
-              Get in Touch
-            </h2>
-
-            <p className="text-gray-300 mb-4">
-              <Mail className="inline mr-2 w-5 h-5" />
-              <a href="mailto:sankarrithik5@gmail.com" className="hover:underline">
-                sankarrithik5@gmail.com
-              </a>
-            </p>
-
-            <p className="text-gray-300 mb-4">
-              <User className="inline mr-2 w-5 h-5" />
-              <a href="tel:+916383616410" className="hover:underline">
-                +91 63836 16410
-              </a>
-            </p>
-
-            <p className="text-gray-300 mb-4">
-              <MessageSquare className="inline mr-2 w-5 h-5" />
-              Ooty, Tamil Nadu, India
-            </p>
-
-            <div className="mt-8 space-y-3">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block p-4 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 hover:shadow-lg transition-all duration-300"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <link.icon className="w-6 h-6 text-white" />
-                      <div>
-                        <p className="font-bold text-gray-200">{link.displayName}</p>
-                        <p className="text-gray-400 text-sm">{link.subText}</p>
-                      </div>
-                    </div>
-                    <ExternalLink className="w-5 h-5 text-gray-400" />
-                  </div>
-                </a>
+    <section className="section-block contact-section" id="Contact" aria-labelledby="contact-title">
+      <div className="page-wrap">
+        <div className="section-kicker"><span>05</span><span className="kicker-line" /><span>Let’s connect</span></div>
+        <div className="contact-layout">
+          <Reveal className="contact-copy">
+            <p className="overline">Have a good problem?</p>
+            <h2 id="contact-title" className="section-title">Let’s make something <em>useful.</em></h2>
+            <p className="contact-lead">I’m always glad to hear from people building thoughtful things. Get in touch about a project, an idea, or just to say hello.</p>
+            <a className="email-link" href="mailto:sankarrithik5@gmail.com">sankarrithik5@gmail.com <ArrowUpRight size={18} aria-hidden="true" /></a>
+            <p className="location-line contact-location"><MapPin size={15} aria-hidden="true" /> Coimbatore, India</p>
+            <div className="contact-socials">
+              {socialLinks.map(({ label, handle, href, icon: Icon }) => (
+                <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={`${label}: ${handle}`}><Icon size={17} aria-hidden="true" /><span>{label}</span><ArrowUpRight size={13} aria-hidden="true" /></a>
               ))}
             </div>
-          </div>
+          </Reveal>
 
-          {/* Contact Form */}
-          <div className="bg-white/5 backdrop-blur-xl p-8 rounded-2xl shadow-xl">
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="Your Name"
-                required
-                className="w-full p-3 rounded-lg bg-white/10 border border-white/20 text-white focus:border-[#a855f7] transition-all"
-                disabled={isSubmitting}
-              />
-
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="Your Email"
-                required
-                className="w-full p-3 rounded-lg bg-white/10 border border-white/20 text-white focus:border-[#a855f7] transition-all"
-                disabled={isSubmitting}
-              />
-
-              <textarea
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                rows="6"
-                placeholder="Your Message"
-                required
-                className="w-full p-3 rounded-lg bg-white/10 border border-white/20 text-white focus:border-[#a855f7] transition-all resize-none"
-                disabled={isSubmitting}
-              ></textarea>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-white py-3 rounded-lg font-semibold hover:scale-105 transition-transform disabled:opacity-50"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Send className="w-5 h-5 animate-pulse" /> Sending...
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-5 h-5" /> Send Message
-                  </>
-                )}
-              </button>
-
-              {formMessage && (
-                <p
-                  className={`text-center mt-2 transition-all ${
-                    msgType === "success" ? "text-green-400" : "text-red-400"
-                  }`}
-                >
-                  {formMessage}
-                </p>
-              )}
+          <Reveal as="div" className="contact-form-wrap" delay={120}>
+            <div className="form-heading"><span>WRITE A NOTE</span><span>01 — 03</span></div>
+            <form onSubmit={handleSubmit} className="contact-form">
+              <label htmlFor="contact-name">Your name</label>
+              <input id="contact-name" name="name" type="text" autoComplete="name" value={formData.name} onChange={handleChange} placeholder="How should I address you?" required disabled={isSubmitting} />
+              <label htmlFor="contact-email">Email address</label>
+              <input id="contact-email" name="email" type="email" autoComplete="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" required disabled={isSubmitting} />
+              <label htmlFor="contact-message">What’s on your mind?</label>
+              <textarea id="contact-message" name="message" rows="4" value={formData.message} onChange={handleChange} placeholder="Tell me a little about it…" required disabled={isSubmitting} />
+              <button className="button button-primary form-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? "Sending…" : "Send message"}{status.type === "success" ? <Check size={17} aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}</button>
+              <p className={`form-status ${status.type}`} role="status" aria-live="polite">{status.text}</p>
+              <p className="form-note">Your message is sent securely through Formspree.</p>
             </form>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>
   );
-};
-
-export default Contact;
+}
