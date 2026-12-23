@@ -6,9 +6,15 @@
   position: relative;
   z-index: 4;
   margin-top: calc(clamp(26px, 4.6vw, 64px) * -1);
+  color: var(--ink);
+}
+
+/* The visual sheet lives on its own layer so the scroll-driven rise/scale
+   reveals the dark section behind it as the rounded corners slide into place. */
+.xp-sheet {
+  position: relative;
   padding-top: clamp(58px, 6.4vw, 96px);
   padding-bottom: clamp(74px, 8vw, 124px);
-  color: var(--ink);
   background:
     radial-gradient(50% 42% at 88% 0%, rgba(183, 243, 74, 0.2), transparent 70%),
     radial-gradient(44% 40% at 6% 100%, rgba(125, 181, 38, 0.12), transparent 70%),
@@ -17,6 +23,8 @@
   box-shadow:
     0 -28px 70px rgba(0, 0, 0, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transform-origin: 50% 0%;
+  will-change: transform;
 }
 
 .experience-section .dot {
@@ -318,7 +326,7 @@
 }
 
 @media (max-width: 760px) {
-  .experience-section {
+  .xp-sheet {
     border-radius: 30px 30px 0 0;
     padding-top: 52px;
     padding-bottom: 72px;

@@ -54,6 +54,7 @@ export default function Nav({ active, soundOn, onToggleSound }) {
     const onKey = (event) => {
       if (event.key === "Escape") {
         setOpen(false);
+        window.setTimeout(() => burgerRef.current?.focus({ preventScroll: true }), 0);
         return;
       }
       if (event.key !== "Tab") return;

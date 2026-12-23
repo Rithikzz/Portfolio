@@ -425,12 +425,14 @@
   opacity: 1;
 }
 .hero.is-ready .hero-copy {
-  animation: heroRise 0.9s var(--ease) both;
+  /* `backwards` keeps the intro hidden before it starts, then hands control
+     to the scroll-driven GSAP transforms once the intro finishes. */
+  animation: heroRise 0.9s var(--ease) backwards;
 }
 .hero.is-ready .hero-statement,
 .hero.is-ready .hero-actions,
 .hero.is-ready .hero-foot {
-  animation: heroRise 0.85s var(--ease) both;
+  animation: heroRise 0.85s var(--ease) backwards;
 }
 .hero.is-ready .hero-statement {
   animation-delay: 0.1s;

@@ -22,7 +22,7 @@ Near-black green canvas, off-white type, a single lime accent and one contrastin
 | Ink on ivory | `--ink` | `#141813` |
 
 - **Type** (all self-hosted via Fontsource, no runtime Google Fonts request): Poppins 700/800 for display headlines, Mrs Saint Delafield for the lime script labels, Manrope Variable for body copy, Space Grotesk Variable for sub-headings, IBM Plex Mono 500 for metadata.
-- **Motion**: GSAP ScrollTrigger for the pinned About story, Three.js for the glossy hero “o” (lazy-loaded, with a plain-text fallback), Canvas 2D for the particle portrait and the dot-matrix “LET’S TALK” finale. All animation loops pause off-screen or when the tab is hidden.
+- **Motion**: Lenis inertia smooth scrolling wired to the GSAP ticker, GSAP ScrollTrigger for the pinned About story and scroll-scrubbed parallax (layered hero exit, 3D project deck entering, drifting story orbs, service frame depth, rising ivory Experience sheet, floating report indices, contact glow drift), Three.js for the glossy hero “o” (lazy-loaded, with a plain-text fallback), Canvas 2D for the particle portrait and the dot-matrix “LET’S TALK” finale. Touch keeps native momentum, overlays pause smooth scrolling, and all animation loops pause off-screen or when the tab is hidden.
 
 ## Page flow
 
@@ -43,14 +43,15 @@ Navigation folds Skills, Education, Certificates and Achievements under “About
 - Mobile menu: scroll lock, focus trap, Escape to close, focus returned to the menu button, and auto-close when resizing to desktop.
 - Project case dialog: native `<dialog>` with focus moved into the case, Escape / backdrop / button close, arrow-key case switching, and focus returned to the triggering card. The native `close` event never drives parent state, so StrictMode remounts and programmatic closes cannot dismiss a freshly opened case.
 - Carousel: draggable with pointer events (capture starts only after a 6px move so plain clicks pass through), ArrowLeft/ArrowRight/Home/End on the region, Enter to open the active case, and flanking-deck clicks as a fallback for browsers that skip hit-testing rotated 3D siblings. On phones the deck tightens into swipeable cards.
-- `prefers-reduced-motion`: intro skipped, reveals shown in place, hero parallax/role rotation off, 3D “o” renders one static frame, About story stacks vertically, portrait and dot-matrix heading render statically, smooth scrolling disabled.
+- `prefers-reduced-motion`: intro skipped, reveals shown in place, smooth scrolling (Lenis) and all scroll-scrubbed effects off, hero parallax/role rotation off, 3D “o” renders one static frame, About story stacks vertically, portrait and dot-matrix heading render statically.
 - WebGL failure or missing support falls back to a plain text “o”; canvas failures fall back to static images; clipboard failure falls back to selecting the email.
 - Deep links such as `/#projects` skip the intro and align to the target once layout and ScrollTrigger spacers are measured.
 
 ## Tech
 
 - React 18 + Vite 5
-- GSAP 3 (ScrollTrigger) — pinned horizontal About story
+- GSAP 3 (ScrollTrigger) — pinned horizontal About story and section scroll effects
+- Lenis — inertia smooth scrolling synced to the GSAP ticker (wheel/trackpad only; off for reduced motion)
 - Three.js — glossy hero “o” (lazy-loaded chunk)
 - Canvas 2D — particle portrait, dot-matrix heading
 - lucide-react icons
@@ -78,10 +79,12 @@ src/App.jsx                    Composition, intro/sound/reduced-motion state, de
 src/data/portfolio.js          Single source of truth for all content
 src/data/signature.js          Signature SVG path generated from Mrs Saint Delafield
 src/lib/sound.js               Optional Web Audio chime/tick (off by default)
+src/lib/scroll.js              Shared scroll helpers routed through Lenis
 src/hooks/
   useReducedMotion.js          matchMedia("prefers-reduced-motion")
   useReveal.js                 IntersectionObserver [data-reveal] helper
   useScrollSpy.js              Active section tracking
+  useSmoothScroll.js           Lenis smooth wheel scrolling + anchor handling
 src/components/
   Intro.jsx                    Signature draw intro with skip
   Nav.jsx                      Header, scroll progress, sound toggle, mobile menu
@@ -97,6 +100,7 @@ src/components/
   Reports.jsx                  Report list with PDF links
   Contact.jsx                  Contact finale, copy, socials, Formspree form, footer
   DottedTalk.jsx               Canvas dot-matrix “LET’S TALK” heading
+  ScrollEffects.jsx            Scroll-scrubbed parallax timelines across sections
   Icon.jsx / Magnetic.jsx      Shared icon map and magnetic wrapper
 src/styles/                    base + one stylesheet per section
 public/

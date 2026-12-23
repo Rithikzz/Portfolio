@@ -190,7 +190,7 @@ export default function Projects() {
 
   return (
     <section id="projects" className="section projects-section" aria-labelledby="projects-title">
-      <div className="wrap projects-head">
+      <div className="wrap projects-head" data-reveal>
         <div className="projects-title-wrap">
           <span className="script">Selected</span>
           <h2 className="display" id="projects-title">
@@ -203,76 +203,78 @@ export default function Projects() {
         </p>
       </div>
 
-      <div
-        ref={viewportRef}
-        className={`proj-viewport ${dragging ? "is-dragging" : ""}`}
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Selected projects"
-        tabIndex={0}
-        onKeyDown={onKeyDown}
-        onClick={onDeckClick}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={finishDrag}
-      >
-        <div className="proj-track" style={{ "--drag": `${dragX}px` }}>
-          {cards.map(({ project, index, offset, abs }) => {
-            const isActive = offset === 0;
-            const isFar = abs > 2;
-            return (
-              <article
-                key={project.slug}
-                className={`proj-card ${isActive ? "is-active" : ""} ${isFar ? "is-far" : ""}`}
-                style={{ "--o": offset, "--abs": abs }}
-                data-abs={abs}
-                aria-hidden={abs > 2 ? "true" : undefined}
-              >
-                <button
-                  type="button"
-                  className="proj-card-btn"
-                  tabIndex={isActive ? 0 : -1}
-                  aria-label={
-                    isActive
-                      ? `Open case study: ${project.title}`
-                      : `Bring ${project.title} to the front`
-                  }
-                  aria-current={isActive ? "true" : undefined}
-                  onClick={() => onCardClick(index)}
+      <div className="proj-deck">
+        <div
+          ref={viewportRef}
+          className={`proj-viewport ${dragging ? "is-dragging" : ""}`}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Selected projects"
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          onClick={onDeckClick}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+        >
+          <div className="proj-track" style={{ "--drag": `${dragX}px` }}>
+            {cards.map(({ project, index, offset, abs }) => {
+              const isActive = offset === 0;
+              const isFar = abs > 2;
+              return (
+                <article
+                  key={project.slug}
+                  className={`proj-card ${isActive ? "is-active" : ""} ${isFar ? "is-far" : ""}`}
+                  style={{ "--o": offset, "--abs": abs }}
+                  data-abs={abs}
+                  aria-hidden={abs > 2 ? "true" : undefined}
                 >
-                  <div className="proj-card-media">
-                    <img
-                      src={project.cover}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      draggable="false"
-                    />
-                    <span className="proj-card-index">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="proj-card-cat">{project.category}</span>
-                  </div>
-                  <div className="proj-card-body">
-                    <div className="proj-card-title-row">
-                      <h3>{project.shortTitle}</h3>
-                      <span className="proj-card-year">{project.year}</span>
+                  <button
+                    type="button"
+                    className="proj-card-btn"
+                    tabIndex={isActive ? 0 : -1}
+                    aria-label={
+                      isActive
+                        ? `Open case study: ${project.title}`
+                        : `Bring ${project.title} to the front`
+                    }
+                    aria-current={isActive ? "true" : undefined}
+                    onClick={() => onCardClick(index)}
+                  >
+                    <div className="proj-card-media">
+                      <img
+                        src={project.cover}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        draggable="false"
+                      />
+                      <span className="proj-card-index">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="proj-card-cat">{project.category}</span>
                     </div>
-                    <div className="proj-card-tags" aria-hidden="true">
-                      {project.tags.slice(0, 3).map((tag) => (
-                        <span key={tag}>{tag}</span>
-                      ))}
+                    <div className="proj-card-body">
+                      <div className="proj-card-title-row">
+                        <h3>{project.shortTitle}</h3>
+                        <span className="proj-card-year">{project.year}</span>
+                      </div>
+                      <div className="proj-card-tags" aria-hidden="true">
+                        {project.tags.slice(0, 3).map((tag) => (
+                          <span key={tag}>{tag}</span>
+                        ))}
+                      </div>
+                      <span className="proj-card-cta">
+                        {isActive ? "Open case study" : "Bring forward"}
+                        <ArrowUpRight aria-hidden="true" />
+                      </span>
                     </div>
-                    <span className="proj-card-cta">
-                      {isActive ? "Open case study" : "Bring forward"}
-                      <ArrowUpRight aria-hidden="true" />
-                    </span>
-                  </div>
-                </button>
-              </article>
-            );
-          })}
+                  </button>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
 

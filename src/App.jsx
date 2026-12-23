@@ -8,10 +8,13 @@ import Services from "./components/Services";
 import Experience from "./components/Experience";
 import Reports from "./components/Reports";
 import Contact from "./components/Contact";
+import ScrollEffects from "./components/ScrollEffects";
 import { sectionIds } from "./data/portfolio";
 import useReducedMotion from "./hooks/useReducedMotion";
 import useReveal from "./hooks/useReveal";
 import useScrollSpy from "./hooks/useScrollSpy";
+import useSmoothScroll from "./hooks/useSmoothScroll";
+import { scrollToElement, scrollToY } from "./lib/scroll";
 import { playChime, playTick } from "./lib/sound";
 
 function initialIntroDone() {
@@ -26,6 +29,7 @@ export default function App() {
   const [soundOn, setSoundOn] = useState(false);
   const active = useScrollSpy(sectionIds);
   useReveal();
+  useSmoothScroll();
 
   // Deep links (e.g. /#projects) arrive before the app has rendered; align to
   // the target once the layout and pinned-section spacers have been measured.
@@ -45,10 +49,10 @@ export default function App() {
       const el = document.getElementById(id);
       if (!el) return;
       if (id === "home") {
-        window.scrollTo({ top: 0, behavior: "instant" });
+        scrollToY(0, { immediate: true });
         jumpedTo = 0;
       } else {
-        el.scrollIntoView({ behavior: "instant", block: "start" });
+        scrollToElement(el, { immediate: true });
         jumpedTo = Math.round(window.scrollY);
       }
     };
@@ -114,6 +118,7 @@ export default function App() {
         <Experience />
         <Reports />
         <Contact />
+        <ScrollEffects />
       </main>
       <div className="grain" aria-hidden="true" />
     </>

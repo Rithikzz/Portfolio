@@ -300,19 +300,64 @@ ol {
   mix-blend-mode: overlay;
 }
 
+/* ---------- smooth scrolling (Lenis) ---------- */
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
 /* ---------- scroll reveal helper ---------- */
 
 [data-reveal] {
   opacity: 0;
-  transform: translateY(26px);
+  translate: 0 34px;
   transition:
-    opacity 0.85s var(--ease),
-    transform 0.85s var(--ease);
+    opacity 0.9s var(--ease),
+    translate 0.95s var(--ease);
   transition-delay: var(--reveal-delay, 0ms);
 }
 [data-reveal].is-in {
   opacity: 1;
-  transform: none;
+  translate: 0 0;
+}
+
+/* Layered entrance inside revealed blocks: the script label slides in from
+   the left, then the big display heading rises underneath it. Uses the
+   independent `translate` property so rotated scripts keep their tilt. */
+[data-reveal] .script {
+  translate: -22px 0;
+  opacity: 0;
+  transition:
+    translate 0.95s var(--ease) 80ms,
+    opacity 0.9s ease 80ms;
+}
+[data-reveal] .display {
+  translate: 0 46px;
+  opacity: 0;
+  transition:
+    translate 1.05s var(--ease) 160ms,
+    opacity 0.9s ease 160ms;
+}
+[data-reveal].is-in .script {
+  translate: 0 0;
+  opacity: 1;
+}
+[data-reveal].is-in .display {
+  translate: 0 0;
+  opacity: 1;
 }
 
 /* ================================================================== */
@@ -334,7 +379,14 @@ ol {
   }
   [data-reveal] {
     opacity: 1 !important;
+    translate: none !important;
     transform: none !important;
+  }
+  [data-reveal] .script,
+  [data-reveal] .display {
+    opacity: 1 !important;
+    translate: none !important;
+    transition: none !important;
   }
 }
 
@@ -343,5 +395,12 @@ html.reduced-motion {
 }
 html.reduced-motion [data-reveal] {
   opacity: 1 !important;
+  translate: none !important;
   transform: none !important;
+}
+html.reduced-motion [data-reveal] .script,
+html.reduced-motion [data-reveal] .display {
+  opacity: 1 !important;
+  translate: none !important;
+  transition: none !important;
 }

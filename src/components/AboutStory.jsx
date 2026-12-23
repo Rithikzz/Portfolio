@@ -20,6 +20,7 @@ import {
   totalSkillCount,
 } from "../data/portfolio";
 import useReducedMotion from "../hooks/useReducedMotion";
+import { scrollToElement, scrollToY } from "../lib/scroll";
 import ParticlePortrait from "./ParticlePortrait";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -387,14 +388,14 @@ export default function AboutStory() {
   }, [active, pinned, reduced]);
 
   const goToChapter = (index) => {
-    const behavior = reduced ? "auto" : "smooth";
+    const opts = { immediate: reduced, duration: 1.1, force: true, lock: true };
     if (pinnedRef.current && scrollTriggerRef.current) {
       const st = scrollTriggerRef.current;
       const top = st.start + (st.end - st.start) * (index / (TOTAL - 1));
-      window.scrollTo({ top, behavior });
+      scrollToY(top, opts);
       return;
     }
-    panelRefs.current[index]?.scrollIntoView({ behavior, block: "start" });
+    scrollToElement(panelRefs.current[index], opts);
   };
 
   return (
