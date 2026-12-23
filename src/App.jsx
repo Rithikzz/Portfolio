@@ -1,66 +1,121 @@
-import React, { useState } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
+import { useCallback, useEffect, useState } from "react";
+import Intro from "./components/Intro";
+import Nav from "./components/Nav";
+import Hero from "./components/Hero";
+import Projects from "./components/Projects";
+import AboutStory from "./components/AboutStory";
+import Services from "./components/Services";
+import Experience from "./components/Experience";
+import Reports from "./components/Reports";
+import Contact from "./components/Contact";
+import { sectionIds } from "./data/portfolio";
+import useReducedMotion from "./hooks/useReducedMotion";
+import useReveal from "./hooks/useReveal";
+import useScrollSpy from "./hooks/useScrollSpy";
+import { playChime, playTick } from "./lib/sound";
 
-import "./index.css";
-
-import Navbar from "./components/Navbar";
-import AnimatedBackground from "./components/Background";
-import CinematicBackground from "./components/CinematicBackground";
-
-import Home from "./Pages/Home";
-import About from "./Pages/About";
-import Projects from "./Pages/Projects";
-import Portfolio from "./Pages/Portofolio";
-import ContactPage from "./Pages/Contact";
-import WelcomeScreen from "./Pages/WelcomeScreen";
-
-const LandingPage = ({ showWelcome, setShowWelcome }) => {
-  return (
-    <>
-      <AnimatePresence mode="wait">
-        {showWelcome && (
-          <WelcomeScreen onLoadingComplete={() => setShowWelcome(false)} />
-        )}
-      </AnimatePresence>
-
-      {!showWelcome && (
-        <>
-          <Navbar />
-          <AnimatedBackground />
-          <CinematicBackground />
-          <Home />
-          <About />
-          <Projects />
-          <Portfolio />
-          <ContactPage /> {/* ContactPage now includes SocialLinks internally */}
-          <footer className="mt-16">
-            <center>
-              <hr className="my-3 border-gray-400 opacity-15 sm:mx-auto lg:my-6" />
-              <span className="block text-sm pb-4 text-gray-500 text-center">
-                © 2025 Rithik™. All Rights Reserved.
-              </span>
-            </center>
-          </footer>
-        </>
-      )}
-    </>
-  );
-};
-
-function App() {
-  const [showWelcome, setShowWelcome] = useState(true);
-
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={<LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} />}
-        />
-      </Routes>
-    </BrowserRouter>
-  );
+function initialIntroDone() {
+  if (typeof window === "undefined") return true;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return reduced || window.location.hash.length > 1;
 }
 
-export default App;
+export default function App() {
+  const reduced = useReducedMotion();
+  const [introDone, setIntroDone] = useState(initialIntroDone);
+  const [soundOn, setSoundOn] = useState(false);
+  const active = useScrollSpy(sectionIds);
+  useReveal();
+
+  // Deep links (e.g. /#projects) arrive before the app has rendered; align to
+  // the target once the layout and pinned-section spacers have been measured.
+  useEffect(() => {
+    if (!introDone) return undefined;
+    const raw = window.location.hash.slice(1);
+    if (!raw) return undefined;
+    let id = raw;
+    try {
+      id = decodeURIComponent(raw);
+    } catch {
+      /* keep the raw value */
+    }
+    if (!document.getElementById(id)) return undefined;
+    let jumpedTo = 0;
+    const align = () => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === "home") {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        jumpedTo = 0;
+      } else {
+        el.scrollIntoView({ behavior: "instant", block: "start" });
+        jumpedTo = Math.round(window.scrollY);
+      }
+    };
+    let raf1 = 0;
+    let raf2 = 0;
+    let timer = 0;
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        align();
+        // Fonts and ScrollTrigger refresh can shift the target slightly.
+        timer = window.setTimeout(() => {
+          if (Math.abs(window.scrollY - jumpedTo) <= 4) align();
+        }, 420);
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      window.clearTimeout(timer);
+    };
+  }, [introDone]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("js");
+    root.classList.toggle("reduced-motion", reduced);
+    if (reduced) setIntroDone(true);
+  }, [reduced]);
+
+  const handleIntroDone = useCallback(() => setIntroDone(true), []);
+
+  const handleToggleSound = useCallback(() => {
+    setSoundOn((prev) => {
+      const next = !prev;
+      if (next) playChime();
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!soundOn) return undefined;
+    const onClick = (event) => {
+      const target = event.target instanceof Element ? event.target.closest("a, button") : null;
+      if (!target || target.classList.contains("sound-toggle")) return;
+      playTick();
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [soundOn]);
+
+  return (
+    <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      {!introDone && <Intro onDone={handleIntroDone} />}
+      <Nav active={active} soundOn={soundOn} onToggleSound={handleToggleSound} />
+      <main id="main">
+        <Hero ready={introDone} />
+        <Projects />
+        <AboutStory />
+        <Services />
+        <Experience />
+        <Reports />
+        <Contact />
+      </main>
+      <div className="grain" aria-hidden="true" />
+    </>
+  );
+}
